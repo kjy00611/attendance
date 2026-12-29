@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
 <script>if(top!==self){document.documentElement.style.display="none";throw 0}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#f6f5f2">
 <title>썸머스쿨 관리</title>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -184,6 +185,8 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(96px +
 html{overscroll-behavior:none;touch-action:pan-y pinch-zoom}body{overscroll-behavior:none;overflow-x:clip;touch-action:pan-y pinch-zoom}
 .sh-b,.cl{overscroll-behavior:none;touch-action:pan-y}.cl{overflow-x:hidden}.wh{overscroll-behavior:none;touch-action:pan-y;overflow-x:hidden}
 .wrap{overscroll-behavior:auto;overscroll-behavior-x:none;touch-action:pan-x pan-y pinch-zoom}.mn,.bell,#note,.sh-h{touch-action:none}
+.entrance-print{display:none}
+@media print{body>.entrance-print{display:block;text-align:center;margin:2cm auto}body:has(>.entrance-print)>:not(.entrance-print){display:none!important}.entrance-print img{height:10cm;width:10cm}}
 </style></head><body><svg hidden><defs>
 <symbol id="i-att" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M9 13.5l2.2 2.2L15.500 11.500"/></symbol>
 <symbol id="i-seat" viewBox="0 0 24 24"><path d="M7 4v9h10V4M5 13h14M7 13v7M17 13v7"/></symbol>
@@ -199,7 +202,7 @@ html{overscroll-behavior:none;touch-action:pan-y pinch-zoom}body{overscroll-beha
 <main><div class="top"><h2 id="ti"></h2><div class="date"><button data-a="day" data-v="-1" aria-label="전날"><svg class="ic"><use href="#i-l"/></svg></button><button id="dt" data-a="cal"></button><button data-a="day" data-v="1" aria-label="다음 날"><svg class="ic"><use href="#i-r"/></svg></button></div><button class="bell" id="bell" data-a="bell" aria-label="알림"><svg class="ic"><use href="#i-bell"/></svg><span class="bn" hidden></span></button></div>
 <section id="p-home"><div class="tiles" id="tiles"></div><div id="need"></div><div class="bar stk"><label class="sch"><svg class="ic"><use href="#i-s"/></svg><input id="qHome" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off"><button type="button" data-a="clr" aria-label="검색 지우기"><svg class="ic"><use href="#i-x"/></svg></button></label><div class="dots" id="gDots"></div></div><div class="cnt" id="cnt"></div><div class="hl" id="cards"></div></section>
 <section id="p-seat" hidden><div id="pn"></div><div class="bar"><span class="sum" id="seatSum" style="margin-right:auto"></span><button class="btn" data-a="unseat" id="un"></button><button class="btn d" data-a="clear">모두 비우기</button></div><div class="wrap"><div class="sizer"><div class="plan" id="plan"></div></div></div><div class="leg"><span><i class="in"></i>입실</span><span><i class="ext"></i>외부 일정</span><span><i class="pend"></i>자리만 지정했거나 퇴실</span><span><i></i>빈자리</span></div></section>
-<section id="p-stu" hidden><div id="stuL"><div class="bar stk"><label class="sch"><svg class="ic"><use href="#i-s"/></svg><input id="qStu" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off"><button type="button" data-a="clr" aria-label="검색 지우기"><svg class="ic"><use href="#i-x"/></svg></button></label><div class="dots" id="noTel" style="margin-right:auto"></div><button class="btn p" data-a="add">학생 추가</button></div><div class="rows" id="stus"></div></div><div id="stuD" hidden></div></section>
+<section id="p-stu" hidden><div id="stuL"><div class="bar stk"><label class="sch"><svg class="ic"><use href="#i-s"/></svg><input id="qStu" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off"><button type="button" data-a="clr" aria-label="검색 지우기"><svg class="ic"><use href="#i-x"/></svg></button></label><div class="dots" id="noTel" style="margin-right:auto"></div><button class="btn" data-a="formImport">폼 응답 가져오기</button><button class="btn" data-a="exportCodes">반별 코드</button><button class="btn p" data-a="add">학생 추가</button></div><div class="rows" id="stus"></div></div><div id="stuD" hidden></div></section>
 <section id="p-rec" hidden><div class="bar"><div class="seg" id="recSeg"></div></div><div id="recB"></div></section>
 <section id="p-set" hidden><div class="stack" id="setB" style="max-width:640px"></div></section></main><nav class="mn" id="mn" aria-label="메뉴"></nav><button id="note" data-a="bell" aria-live="polite"></button><div id="toast" role="status"></div>
 <script>
@@ -210,8 +213,10 @@ const P2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+P2(d.getMonth()
 const NAMES={in:'입실',late:'미입실',ext:'외부 일정',out:'퇴실',wait:'예정 전',off:'안 오는 날'};
 const CFG={"key": "AIzaSyB4wdcGBy2uNqXU0Rc920HXUClZ1MFKQ6o", "auth": "https://identitytoolkit.googleapis.com/v1", "token": "https://securetoken.googleapis.com/v1", "db": "https://killmath-c0099-default-rtdb.asia-southeast1.firebasedatabase.app", "role": "admin"};
 /* 로그인과 실시간 저장. Firebase REST 방식. 서버 주소는 CFG에만 있음 */
+const campusDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format;
+const campusClock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function cloudHub(role){
-const H=makeHub(true),adm=role==='admin',KEY='ss_'+role,SV={'.sv':'timestamp'},base=()=>adm?'':'stu/'+H.sid,hm=t=>{const d=new Date(t);return P2(d.getHours())+':'+P2(d.getMinutes())},key=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>(x%36).toString(36)).join('');
+const H=makeHub(true),adm=role==='admin',KEY='ss_'+role,SV={'.sv':'timestamp'},base=()=>adm?'':'stu/'+H.sid,hm=t=>{return campusClock.format(t)},key=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>(x%36).toString(36)).join('');
 let T={},ses=null,tok=null,exp=0,rt=null,es=[],beat=0,known=null,retry=0,timer=0,push=true;
 const store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};push=load('ss_push')!=='0';
 const at=(o,p)=>p.split('/').filter(Boolean).reduce((x,k)=>x==null?undefined:x[k],o);
@@ -224,44 +229,268 @@ async function token(){if(tok&&exp-Date.now()>60000)return tok;if(!ses)throw{sta
 const db=async(p,m='GET',b)=>call(`${CFG.db}/${p}.json?auth=${await token()}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)});
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>P2(x.toString(16))).join(''),cred=async(n,c)=>[(await sha(`id|${n}|${c}`)).slice(0,32)+'@student.example.com',await sha(`pw|${n}|${c}`)];
 /* 서버 자료를 화면이 쓰는 모양으로 */
-function build(){const R=[],DB={},day=d=>DB[d]||(DB[d]={att:{},seats:{},tel:[]});for(const id in T.stu||{}){const s=T.stu[id],p=(T.priv||{})[id]||{},pl=s.plan||{};if(s.info&&!s.info.gone)R.push({school:'',academy:'',memo:'',dormP:'',dormO:'',other:'',tel:'',code:'',...p,id,name:s.info.name||'',grade:s.info.grade||'',come:pl.come||{},ex:pl.ex||{},blocks:Object.keys(pl.blocks||{}).map(k=>({...pl.blocks[k],k}))});
-for(const k in s.att||{}){const a=s.att[k];if(typeof a.in!=='number')continue;const o=day(ymd(new Date(a.in))).att;(o[id]=o[id]||[]).push({i:hm(a.in),o:a.out?hm(a.out):null,by:a.by,k,in:a.in,out:a.out})}for(const d in s.seat||{})day(d).seats[id]=s.seat[d]}
+function build(){const R=[],DB={},day=d=>DB[d]||(DB[d]={att:{},seats:{},tel:[]});for(const id in T.stu||{}){const s=T.stu[id],p=(T.priv||{})[id]||{},pl=s.plan||{};if(s.info&&!s.info.gone)R.push({school:'',academy:'',memo:'',dormP:'',dormO:'',other:'',tel:'',code:'',...p,id,name:s.info.name||'',grade:s.info.grade||'',group:s.info.group||'',come:pl.come||{},ex:pl.ex||{},blocks:Object.keys(pl.blocks||{}).map(k=>({...pl.blocks[k],k}))});
+for(const k in s.att||{}){const a=s.att[k];if(typeof a.in!=='number')continue;const o=day(campusDay(a.in)).att;(o[id]=o[id]||[]).push({i:hm(a.in),o:a.out?hm(a.out):null,by:a.by,outBy:a.outBy,k,in:a.in,out:a.out})}for(const d in s.seat||{})day(d).seats[id]=s.seat[d]}
+if(T.pub?.seatRoomsReady){
+ for(const data of Object.values(DB))data.seats={};
+ if(adm){for(const [period,room] of Object.entries(T.seatRooms||{}))day(campusDay(+period)).seats=room.students||{}}
+ else if(T.mySeat?.seat)day(T.mySeat.day).seats[H.sid]=T.mySeat.seat;
+}
 for(const d in T.tel||{})day(d).tel=Object.keys(T.tel[d]).map(k=>({...T.tel[d][k],k})).sort((a,b)=>a.t<b.t?-1:1);for(const d in DB)for(const i in DB[d].att)DB[d].att[i].sort((a,b)=>a.in-b.in);
-H.R=R.sort((a,b)=>a.name.localeCompare(b.name,'ko'));H.DB=DB;H.C={name:'',grace:10,msg:'',...T.pub,...T.conf,push};H.emit();
-if(adm){let seen=+load('ss_bell');if(!seen)store('ss_bell',String(seen=Date.now()));const now=new Set,o=H.D(H.today()).att;for(const id in o)o[id].forEach(x=>{if(x.by!=='stu')return;[['in',x.in,x.i],['out',x.out,x.o]].forEach(([k,ms,t])=>{if(!ms)return;const n=id+x.k+k;now.add(n);if(known?!known.has(n):ms>seen)H.emit({k,id,t,by:'stu',quiet:!known})})});known=now}}
+H.DBReady=true;H.R=R.sort((a,b)=>a.name.localeCompare(b.name,'ko'));H.DB=DB;H.C={name:'',grace:10,msg:'',...T.pub,...T.conf,push};H.emit();
+if(adm){let seen=+load('ss_bell');if(!seen)store('ss_bell',String(seen=Date.now()));const now=new Set,o=H.D(H.today()).att;for(const id in o)o[id].forEach(x=>{[['in',x.in,x.i,x.by],['out',x.out,x.o,x.outBy||x.by]].forEach(([k,ms,t,by])=>{if(!ms||by!=='stu')return;const n=id+x.k+k;now.add(n);if(known?!known.has(n):ms>seen)H.emit({k,id,t,by:'stu',quiet:!known})})});known=now}}
 const net=v=>{if(H.online!==v){H.online=v;H.emit({net:1})}};
 /* 학생은 계속 연결해 두지 않고, 화면을 보는 동안만 잠깐씩 읽는다 (동시 접속 한도) */
-let wr=0;async function poll(first){clearTimeout(timer);const n=wr;try{const[a,b]=await Promise.all([db('v2/'+base()),db('v2/pub')]);if(!ses)return;beat=Date.now();retry=0;if(n===wr){T=put(put({},base(),a),'pub',b);build()}net(true);first&&first()}catch(e){if(first)waiting=first;return again()}clearTimeout(timer);if(!document.hidden)timer=setTimeout(()=>poll(),20000)}
-let waiting=null;
-async function reload(){try{if(adm)T=await db('v2')||{};else{const[a,b]=await Promise.all([db('v2/'+base()),db('v2/pub')]);T=put(put({},base(),a),'pub',b)}build()}catch(e){}}
+async function ownSnapshot(){
+ const day=H.today();
+ const [student,pub,seat]=await Promise.all([
+  db('v2/'+base()),db('v2/pub'),db('v2/'+roomFor(day)+'/students/'+H.sid).catch(()=>null)
+ ]);
+ return {...put(put({},base(),student),'pub',pub),mySeat:{day,seat}};
+}
+let wr=0;async function poll(first){clearTimeout(timer);const n=wr;try{const data=await ownSnapshot();if(!ses)return;beat=Date.now();retry=0;if(n===wr){T=data;build();const ready=initial;initial=null;ready&&ready()}net(true)}catch(e){if(first)waiting=first;return again()}clearTimeout(timer);if(!document.hidden)timer=setTimeout(()=>poll(),20000)}
+let waiting=null, initial=null;
+async function reload(){try{if(adm)T=await db('v2')||{};else T=await ownSnapshot();build()}catch(e){}}
 /* 먼저 화면에 반영하고, 서버가 거절하면 서버 값으로 되돌린다 */
 async function write(up){wr++;const was={};for(const k in up)was[k]=at(T,k)??null;for(const k in up)T=put(T,k,JSON.parse(JSON.stringify(up[k]??null),(_,v)=>v&&v['.sv']?Date.now():v));build();try{const r=await db('v2','PATCH',up);wr++;return r||{}}catch(e){wr++;for(const k in was)T=put(T,k,was[k]);build();await reload();H.emit({err:e.status===401||e.status===403?'저장할 수 없습니다. 화면을 다시 확인해 주세요':'저장하지 못했습니다. 인터넷 연결을 확인하세요'});return false}}
 function stop(){es.forEach(e=>e.close());es=[];clearTimeout(timer)}
-async function connect(first){stop();if(!adm){const f=first||waiting;waiting=null;return poll(f)}let t;try{t=await token()}catch(e){return again()}if(!ses)return;const paths=adm?['']:[base(),'pub'];let left=paths.length;timer=setTimeout(()=>connect(),Math.max(60000,exp-Date.now()-120000));
-paths.forEach(p=>{const s=new EventSource(`${CFG.db}/v2${p?'/'+p:''}.json?auth=${t}`);let got=0;es.push(s);const on=m=>e=>{beat=Date.now();const d=JSON.parse(e.data);if(m)for(const k in d.data)T=put(T,p+d.path+'/'+k,d.data[k]);else T=put(T,p+d.path,d.data);if(!got){got=1;left--}if(!left){retry=0;net(true);build();first&&first()}};
+async function connect(first){if(first)initial=first;stop();if(!adm){const f=first||waiting;waiting=null;return poll(f)}let t;try{t=await token()}catch(e){return again()}if(!ses)return;const paths=adm?['']:[base(),'pub'];let left=paths.length;timer=setTimeout(()=>connect(),Math.max(60000,exp-Date.now()-120000));
+paths.forEach(p=>{const s=new EventSource(`${CFG.db}/v2${p?'/'+p:''}.json?auth=${t}`);let got=0;es.push(s);const on=m=>e=>{beat=Date.now();const d=JSON.parse(e.data);if(m)for(const k in d.data)T=put(T,p+d.path+'/'+k,d.data[k]);else T=put(T,p+d.path,d.data);if(!got){got=1;left--}if(!left){retry=0;net(true);build();const ready=initial;initial=null;ready&&ready()}};
 s.addEventListener('put',on(0));s.addEventListener('patch',on(1));s.addEventListener('keep-alive',()=>beat=Date.now());s.addEventListener('auth_revoked',()=>{tok=null;connect()});s.addEventListener('cancel',again);s.onerror=()=>{if(es.includes(s))again()}})}
 function again(){stop();net(false);timer=setTimeout(async()=>{if(!ses)return;try{if(!await who())return H.logout('다시 로그인해 주세요')}catch(e){if(e.status!==401)return again();tok=null}connect()},Math.min(15000,800*2**retry++))}
 const who=async()=>{const v=await db((adm?'admins/':'v2/uids/')+ses.uid);if(!adm&&v)H.sid=v;return v};
-const start=()=>new Promise(r=>connect(()=>r(adm||H.sid)));
+const start=()=>new Promise((resolve,reject)=>{
+ const ready=()=>{clearTimeout(timeout);resolve(adm||H.sid)};
+ const timeout=setTimeout(()=>{
+  if(initial===ready)initial=null;
+  stop();reject(new Error('Initial data timed out'));
+ },35000);
+ connect(ready);
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!adm)clearTimeout(timer)}else if(ses&&H.online!==undefined&&(!adm||Date.now()-beat>40000))connect()});addEventListener('online',()=>ses&&connect());
+
+ const validSeats=new Set(SEATS.map(seat=>seat.c));
+ const periodFor=day=>String(Date.parse(day+'T00:00:00+09:00'));
+ const roomFor=day=>'seatRooms/'+periodFor(day);
+ const entrySites=['fourth','lower'];
+ const validEntry=code=>typeof code==='string'&&/^[A-Za-z0-9_-]{24}$/.test(code);
+ function fail(message){throw {userMessage:message}}
+ async function commit(up){
+  wr++;
+  try{return await db('v2','PATCH',up)}
+  finally{wr++;await reload()}
+ }
+ async function withEtag(location,update){
+  const url=CFG.db+'/'+location+'.json?auth='+await token();
+  for(let attempt=0;attempt<5;attempt++){
+   const reply=await fetch(url,{headers:{'X-Firebase-ETag':'true'},signal:AbortSignal.timeout(12000)});
+   if(!reply.ok)throw {status:reply.status};
+   const etag=reply.headers.get('ETag');
+   if(!etag)fail('서버에서 변경 여부를 확인하지 못했습니다.');
+   const outcome=update(await reply.json());
+   if(!outcome)return null;
+   const response=await fetch(url,{method:'PUT',headers:{'If-Match':etag},body:JSON.stringify(outcome.data),signal:AbortSignal.timeout(12000)});
+   if(response.status===412)continue;
+   if(!response.ok)throw {status:response.status};
+   return {data:await response.json(),result:outcome.result};
+  }
+  fail('다른 변경이 먼저 저장됐습니다. 다시 시도하세요.');
+ }
+ async function seatRoomsReady(){
+  if(await db('v2/pub/seatRoomsReady'))return;
+  if(!adm)fail('관리자 화면에서 먼저 출입구 QR을 만들어 주세요.');
+  const snapshot=await db('v2/stu')||{};
+  const migration={'pub/seatRoomsReady':true};
+  for(const [id,student] of Object.entries(snapshot)){
+   for(const [day,seat] of Object.entries(student.seat||{})){
+    const room=roomFor(day), place=room+'/seats/'+seat;
+    if(!Number.isFinite(+periodFor(day))||!validSeats.has(seat))fail('기존 좌석 정보에 올바르지 않은 값이 있습니다.');
+    if(migration[place]&&migration[place]!==id)fail(day+'의 '+seat+'번 좌석에 두 학생이 배정돼 있습니다. 기존 배정을 확인해 주세요.');
+    migration[place]=id;
+    migration[room+'/students/'+id]=seat;
+   }
+  }
+  try{await commit(migration)}
+  catch(e){if(!await db('v2/pub/seatRoomsReady'))throw e}
+ }
+ function datedRecords(student,day){
+  return Object.entries(student?.att||{}).filter(([,x])=>Number.isFinite(x.in)&&campusDay(x.in)===day).sort((a,b)=>a[1].in-b[1].in);
+ }
+ function sameRecord(a,b){
+  return !!a===!!b&&(!a||['in','out','by','outBy'].every(k=>(a[k]??null)===(b[k]??null)));
+ }
+ async function adminRecord(action,{id,d,record,previous}){
+  const today=H.today(), day=d||today, newKey=key();
+  wr++;
+  try{
+   const updated=await withEtag('v2/stu/'+id,student=>{
+    if(!student?.info||student.info.gone)fail('등록된 학생을 찾지 못했습니다.');
+    const last=datedRecords(student,day).at(-1);
+    student.att ||= {};
+    if(action==='enter'){
+     if(last&&!last[1].out)fail('이미 입실했습니다.');
+     student.att[newKey]={in:SV,by:'admin'};
+     student.now=newKey;
+     return {data:student,result:{key:newKey}};
+    }
+    if(action==='leave'){
+     if(!last||last[1].out)fail('현재 입실 중인 기록이 없습니다.');
+     const [entryKey,current]=last;
+     student.att[entryKey]={...current,out:SV,outBy:'admin'};
+     delete student.now;
+     return {data:student,result:{key:entryKey,previous:current}};
+    }
+    const target=previous?.k||newKey;
+    const existing=student.att[target];
+    if(!sameRecord(existing,previous))fail('기록이 다른 화면에서 변경됐습니다. 수정 창을 다시 열어 주세요.');
+    if(record){
+     const arrival=record.in, departure=record.out;
+     if(!Number.isFinite(arrival)||campusDay(arrival)!==day||(departure!=null&&(!Number.isFinite(departure)||departure<arrival||campusDay(departure)!==day)))fail('입실과 퇴실 시간을 확인하세요.');
+     if(datedRecords(student,day).some(([k,x])=>k!==target&&(departure==null||x.in<departure)&&(x.out==null||arrival<x.out)))
+      fail('다른 기록과 시간이 겹칩니다.');
+     student.att[target]={in:arrival,by:existing?.by||record.by||'admin'};
+     if(departure!=null){
+      student.att[target].out=departure;
+      student.att[target].outBy=existing?.out===departure?existing.outBy||existing.by:record.outBy||'admin';
+     }
+    }else delete student.att[target];
+    if(day===today){
+     const latest=datedRecords(student,today).at(-1);
+     if(latest&&!latest[1].out)student.now=latest[0];else delete student.now;
+    }else if(student.now===target&&(!record||record.out!=null))delete student.now;
+    return {data:student,result:{key:target}};
+   });
+   const result=updated.result;
+   const saved=updated.data.att?.[result.key];
+   return {...result,record:saved||null,time:action==='leave'?saved.out:saved?.in};
+  }finally{wr++;await reload()}
+ }
+ async function entranceSite(code){
+  if(!validEntry(code))return '';
+  const site=await db('v2/gateKeys/'+code);
+  return entrySites.includes(site)?site:'';
+ }
+ async function registerScan(code){
+  const site=await entranceSite(code);
+  if(!site)fail('등록된 학원 출입구 QR이 아닙니다.');
+  const scan=await db('v2/gateUse/'+H.sid,'PUT',{key:code,at:SV});
+  return {site,scannedAt:scan.at};
+ }
+ async function studentAttendance(action,entry){
+  if(action==='enter'){
+   if(!await entranceSite(entry))fail('학원 입구 QR을 먼저 스캔해 주세요.');
+   await registerScan(entry);
+  }
+  const student=await db('v2/'+base());
+  const last=datedRecords(student,H.today()).at(-1);
+  const p=base()+'/att/';
+  if(action==='enter'){
+   if(last&&!last[1].out)fail('이미 입실했습니다.');
+   const id=key();
+   const saved=await commit({[p+id]:{in:SV,by:'stu'},[base()+'/now']:id});
+   return {time:saved?.[p+id]?.in||H.log(H.sid,H.today()).find(x=>x.k===id)?.in||Date.now()};
+  }
+  if(!last||last[1].out)fail('현재 입실 중인 기록이 없습니다.');
+  const field=p+last[0]+'/out';
+  const saved=await commit({[field]:SV,[p+last[0]+'/outBy']:'stu',[base()+'/now']:null});
+  return {time:saved?.[field]||H.log(H.sid,H.today()).find(x=>x.k===last[0])?.out||Date.now()};
+ }
+ async function changeSeat({id,d,c,expected}){
+  await seatRoomsReady();
+  if(c!==null&&!validSeats.has(c))fail('좌석 번호를 확인하세요.');
+  const room=roomFor(d);
+  const studentSeat=room+'/students/'+id;
+  const old=await db('v2/'+studentSeat)||null;
+  if(expected!==undefined&&expected!==old)fail('좌석이 변경됐어요. 좌석표를 다시 확인하세요.');
+  if(old===c)return {seat:c};
+  const up={[studentSeat]:c};
+  if(old)up[room+'/seats/'+old]=null;
+  if(c)up[room+'/seats/'+c]=id;
+  try{await commit(up)}
+  catch(e){
+   if(e.status===401||e.status===403)fail('다른 학생이 먼저 선택했거나 QR 확인 시간이 지났어요. 좌석표를 다시 확인해 주세요.');
+   throw e;
+  }
+  return {seat:c};
+ }
+ async function clearRoom(d){
+  await seatRoomsReady();
+  const room=roomFor(d);
+  const x=await db('v2/'+room)||{};
+  const up={};
+  for(const seat in x.seats||{})up[room+'/seats/'+seat]=null;
+  for(const id in x.students||{})up[room+'/students/'+id]=null;
+  if(Object.keys(up).length)await commit(up);
+  return {};
+ }
+ const codeForGate=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'-').replace(/\//g,'_');
+ async function entryLinks(urlString){
+  let url;
+  try{url=new URL(urlString)}catch{fail('학생용 HTTPS 주소를 입력하세요.')}
+  if(url.protocol!=='https:'||url.username||url.password)fail('학생용 HTTPS 주소를 입력하세요.');
+  await seatRoomsReady();
+  let keys=await db('v2/conf/entryKeys');
+  if(!entrySites.every(site=>validEntry(keys?.[site]))){
+   const updated=await withEtag('v2/conf/entryKeys',previous=>entrySites.every(site=>validEntry(previous?.[site]))?null:{
+    data:Object.fromEntries(entrySites.map(site=>[site,codeForGate()]))
+   });
+   keys=updated?.data||await db('v2/conf/entryKeys');
+  }
+  const links={}, changes={};
+  for(const site of entrySites){
+   const code=keys[site];
+   changes['gateKeys/'+code]=site;
+   url.hash='entry='+code;
+   const qr=window.qrcode(0,'M');
+   qr.addData(url.href);qr.make();
+   links[site]={url:url.href,image:qr.createDataURL(6,24)};
+  }
+  await db('v2','PATCH',changes);
+  return {links};
+ }
+ async function operation(action,data={}){
+  try{
+   if(action==='entryStatus'){
+    const result=data.scan?await registerScan(data.entry):{site:await entranceSite(data.entry)};
+    if(result.site&&data.scan)await reload();
+    return result;
+   }
+   if(action==='seatList'){
+    await seatRoomsReady();
+    const room=roomFor(H.today());
+    const [seats,mine]=await Promise.all([db('v2/'+room+'/seats'),db('v2/'+room+'/students/'+H.sid)]);
+    return {taken:Object.entries(seats||{}).filter(([,id])=>id!==H.sid).map(([seat])=>seat),mine:mine||null};
+   }
+   if(action==='seat')return await changeSeat(data);
+   if(action==='clearSeats'&&adm)return await clearRoom(data.d);
+   if(action==='entryLinks'&&adm)return await entryLinks(data.url);
+   if(adm&&['enter','leave','editRecord'].includes(action))return await adminRecord(action,data);
+   if(!adm&&['enter','leave'].includes(action))return await studentAttendance(action,data.entry);
+   fail('이 요청을 처리할 수 없습니다.');
+  }catch(e){
+   H.emit({err:e.userMessage||(action==='seatList'?'4층 QR을 다시 스캔한 뒤 좌석표를 열어 주세요.':'지금 저장할 수 없어요. 현재 기록과 인터넷 연결을 확인해 주세요.')});
+   return false;
+  }
+ }
+
 Object.assign(H,{cloud:true,
-async login(a,b){const[e,p]=adm?[a,b]:await cred(a,b);try{const r=await acct('signInWithPassword',e,p);hold(r.localId,r.idToken,r.refreshToken,+r.expiresIn);if(!await who())throw{msg:'NOT_ALLOWED'}}catch(x){ses=tok=null;store(KEY,null);return{err:x.net?'연결할 수 없습니다. 인터넷을 확인하세요':adm&&x.msg==='NOT_ALLOWED'?'관리자로 지정되지 않은 계정입니다':/TOO_MANY/.test(x.msg)?'여러 번 틀렸습니다. 5분 뒤에 다시 해 주세요':/CREDENTIALS|NOT_FOUND|PASSWORD|EMAIL|NOT_ALLOWED/.test(x.msg)||x.status===401?(adm?'이메일 또는 비밀번호가 맞지 않습니다':'이름 또는 코드가 맞지 않습니다. 선생님께 확인하세요'):'로그인하지 못했습니다. 잠시 뒤 다시 해 주세요'}}return{id:await start()}},
+async login(a,b){try{const[e,p]=adm?[a,b]:await cred(a,b);const r=await acct('signInWithPassword',e,p);hold(r.localId,r.idToken,r.refreshToken,+r.expiresIn);if(!await who())throw{msg:'NOT_ALLOWED'}}catch(x){ses=tok=null;store(KEY,null);return{err:x.net?'연결할 수 없습니다. 인터넷을 확인하세요':adm&&x.msg==='NOT_ALLOWED'?'관리자로 지정되지 않은 계정입니다':/TOO_MANY/.test(x.msg)?'여러 번 틀렸습니다. 5분 뒤에 다시 해 주세요':/CREDENTIALS|NOT_FOUND|PASSWORD|EMAIL|NOT_ALLOWED/.test(x.msg)||x.status===401?(adm?'이메일 또는 비밀번호가 맞지 않습니다':'이름 또는 코드가 맞지 않습니다. 선생님께 확인하세요'):'로그인하지 못했습니다. 잠시 뒤 다시 해 주세요'}}return{id:await start()}},
 async boot(){try{ses=JSON.parse(load(KEY))}catch(e){}if(!ses)return null;for(;;){try{if(!await who()){H.logout('');return null}return await start()}catch(e){if(!e.net&&e.status<500){ses=null;store(KEY,null);return null}net(false);await new Promise(r=>setTimeout(r,3000))}}},
 logout(m){stop();ses=tok=null;store(KEY,null);if(m)try{sessionStorage.ssMsg=m}catch(e){}location.reload()},
-async enter(id,by){const l=H.log(id,H.today());if(l.length&&!l[l.length-1].o)return false;const k=key(),p=`stu/${id}/att/${k}`,r=await write({[p]:{in:SV,by},[`stu/${id}/now`]:k});return r&&hm((r[p]||at(r,p))?.in>0?(r[p]||at(r,p)).in:Date.now())},
-async leave(id,by){const l=H.log(id,H.today()),z=l[l.length-1];if(!z||z.o)return false;const p=`stu/${id}/att/${z.k}/out`,r=await write({[p]:SV,[`stu/${id}/now`]:null});return r&&hm((r[p]||at(r,p))>0?r[p]||at(r,p):Date.now())},
-setLog(id,d,l){l=l||[];const old=H.log(id,d),up={},ms=(t,x)=>x&&hm(x)===t?x:new Date(`${d}T${t}`).getTime(),keep=new Set;let open=null;l.forEach(x=>{const k=x.k||key(),v={in:ms(x.i,x.in),by:x.by||'admin'};if(x.o)v.out=Math.max(v.in,ms(x.o,x.out));else open=k;keep.add(k);if(JSON.stringify(at(T,`stu/${id}/att/${k}`),['in','out','by'])!==JSON.stringify(v,['in','out','by']))up[`stu/${id}/att/${k}`]=v});old.forEach(x=>{if(!keep.has(x.k))up[`stu/${id}/att/${x.k}`]=null});
-const n=at(T,`stu/${id}/now`)||null;if(d===H.today()){if(n!==open)up[`stu/${id}/now`]=open}else if(n&&(old.some(x=>x.k===n))&&open!==n)up[`stu/${id}/now`]=null;return Object.keys(up).length?write(up):true},
-seat:(id,d,c)=>write({[`stu/${id}/seat/${d}`]:c||null}),
-clearSeats(d){const o=H.D(d).seats,m=v=>Object.fromEntries(Object.keys(o).map(i=>[`stu/${i}/seat/${d}`,v?o[i]:null]));if(!Object.keys(o).length)return()=>{};write(m(0));return()=>write(m(1))},
-newId:()=>'s'+key(),
+operation,
+ enter:(id,by,entry)=>H.operation('enter',{id,entry}),
+ leave:(id,by,entry)=>H.operation('leave',{id,entry}),
+ editRecord:(id,d,record,previous)=>H.operation('editRecord',{id,d,record,previous}),
+ seat:(id,d,c,entry,expected)=>H.operation('seat',{id,d,c,entry,expected}),
+ clearSeats:d=>H.operation('clearSeats',{d}),
+ newId:()=>'s'+key(),
 async put(s){const id=s.id,o=H.S(id),up={},set=(p,v)=>{v=v===''||v===undefined?null:v;if(JSON.stringify(at(T,p)??null)!==JSON.stringify(v))up[p]=v};
 const used=new Set,bl={};(s.blocks||[]).forEach(b=>{let k=b.k;if(!k||used.has(k))k=key();used.add(k);bl[k]={day:b.day,start:b.start,end:b.end,subj:b.subj||'',kind:b.kind}});const was=at(T,`stu/${id}/plan/blocks`)||{};for(const k in{...was,...bl}){const a=was[k],b=bl[k];if(!a||!b||['day','start','end','subj','kind'].some(f=>(a[f]||'')!==b[f]))up[`stu/${id}/plan/blocks/${k}`]=b||null}
 for(const n of['come','ex'])for(const k in{...at(T,`stu/${id}/plan/${n}`),...s[n]})set(`stu/${id}/plan/${n}/${k}`,(s[n]||{})[k]);
-if(adm){set(`stu/${id}/info/name`,s.name);set(`stu/${id}/info/grade`,s.grade);['school','academy','memo','dormP','dormO','other','tel','code'].forEach(f=>set(`priv/${id}/${f}`,s[f]));
-if(!o||!o.uid||o.name!==s.name||o.code!==s.code){let u;try{const c=await cred(s.name,s.code);try{u=(await acct('signUp',...c)).localId}catch(e){if(!/EMAIL_EXISTS/.test(e.msg))throw e;u=(await acct('signInWithPassword',...c)).localId}}catch(e){H.emit({err:'학생 로그인을 만들지 못했습니다. 다시 해 주세요'});return false}if(o&&o.uid&&o.uid!==u)up[`uids/${o.uid}`]=null;up[`uids/${u}`]=id;set(`priv/${id}/uid`,u)}}
+if(adm){set(`stu/${id}/info/name`,s.name);set(`stu/${id}/info/grade`,s.grade);set(`stu/${id}/info/group`,s.group);['school','academy','memo','dormP','dormO','other','tel','code'].forEach(f=>set(`priv/${id}/${f}`,s[f]));
+if(!o||!o.uid||o.name!==s.name||o.code!==s.code){let u;try{const c=await cred(s.name,s.code);try{u=(await acct('signUp',...c)).localId}catch(e){if(!/EMAIL_EXISTS/.test(e.msg))throw e;u=(await acct('signInWithPassword',...c)).localId}}catch(e){H.emit({err:'학생 로그인을 만들지 못했습니다. 다시 해 주세요'});return false}const owner=at(T,'uids/'+u);if(owner&&owner!==id){H.emit({err:'이미 다른 학생이 사용하는 코드입니다'});return false}if(o&&o.uid&&o.uid!==u)up[`uids/${o.uid}`]=null;up[`uids/${u}`]=id;set(`priv/${id}/uid`,u)}}
 return Object.keys(up).length?!!await write(up):true},
-del(id){const u=H.S(id).uid,w=v=>write({[`stu/${id}/info/gone`]:v?null:true,...(u?{[`uids/${u}`]:v?id:null}:{})});w(0);return()=>w(1)},
+async del(id){const u=H.S(id).uid,w=v=>write({[`stu/${id}/info/gone`]:v?null:true,...(u?{[`uids/${u}`]:v?id:null}:{})});if(await w(0)===false)return false;return()=>w(1)},
 tel(id,how){const p=`tel/${H.today()}/${key()}`;write({[p]:{id,how,t:tOf(H.now())}});return()=>write({[p]:null})},
 conf(k,v){if(k==='push'){push=v;store('ss_push',v?'1':'0');H.C.push=v;return}return write({[(k==='msg'?'conf/':'pub/')+k]:v})},
 seen(){store('ss_bell',String(Date.now()+500))}});
@@ -269,7 +498,7 @@ return H}
 function makeHub(empty){
 const L=new Set,H={R:[],DB:{},C:{name:'썸머스쿨',grace:10,push:true,msg:'안녕하세요. {학원}입니다. {이름} 학생이 예정된 입실 시간이 지났으나 아직 입실하지 않아 안내드립니다. 확인 부탁드립니다.'},
 on(f){L.add(f);return()=>L.delete(f)},emit(e){L.forEach(f=>{try{f(e||{})}catch(x){console.error(x)}})},
-today:()=>ymd(new Date),now:()=>{const d=new Date;return d.getHours()*60+d.getMinutes()},
+today:()=>campusDay(Date.now()),now:()=>mOf(campusClock.format(Date.now())),
 S:id=>H.R.find(s=>s.id===id),D:d=>H.DB[d]||(H.DB[d]={att:{},seats:{},tel:[]}),log:(id,d)=>H.D(d).att[id]||[],
 /* 예정 시간이 외부 일정과 겹치면 그 일정이 끝나는 시간으로 미룸 */
 exts:(s,d)=>(s.blocks||[]).filter(b=>b.kind==='ext'&&b.day===wdOf(d)).map(b=>[mOf(b.start),mOf(b.end),b]).sort((a,b)=>a[0]-b[0]),
@@ -322,7 +551,19 @@ const enterAnim=b=>{if(!b)return;b.classList.remove('go');void b.offsetWidth;b.c
 let open_=[];
 function sheet(o){const v=document.createElement('div');v.className='ov';v.innerHTML=`<div class="sh ${o.wide?'w':''}" role="dialog" aria-modal="true" aria-label="${E(o.t)}"><i class="grab"></i><div class="sh-h"><h3>${E(o.t)}</h3>${o.p?`<p>${E(o.p)}</p>`:''}</div>${o.b?`<div class="sh-b">${o.b}</div>`:''}${o.f===false?'':`<div class="sh-f">${(o.f||[]).map(([k,l,c],i)=>`<button class="btn ${c||''}" data-f="${i}">${E(l)}</button>`).join('')}</div>`}</div>`;
 const h=v.firstChild,last=document.activeElement;let done=0;v.close=()=>{if(done)return;done=1;open_=open_.filter(x=>x!==v);v.classList.add('bye');h.style.transition='transform .22s';if(innerWidth<=820)h.style.transform='translateY(100%)';setTimeout(()=>v.remove(),220);if(!open_.length)document.documentElement.style.overflow='';last&&last.isConnected&&last.focus({preventScroll:true})};
-v.onclick=e=>{if(e.target===v)return v.close();const f=e.target.closest('[data-f]');if(f){const r=o.f[f.dataset.f][0];if(!r||r(v)!==false)v.close()}};
+let saving=false;
+ v.onclick=async e=>{
+  if(saving)return;
+  if(e.target===v)return v.close();
+  const f=e.target.closest('[data-f]');
+  if(!f)return;
+  const action=o.f[f.dataset.f][0];
+  if(!action)return v.close();
+  saving=true;
+  f.disabled=true;
+  try{if(await action(v)!==false)v.close()}
+  finally{saving=false;f.disabled=false}
+ };
 let y0=null,dy=0,free=0;v.addEventListener('touchstart',e=>{y0=null;dy=0;if(e.touches.length>1||e.target.closest('.wh,.wrap,textarea,.cl'))return;const b=e.target.closest('.sh-b');free=!!b&&b.scrollHeight>b.clientHeight+1;if(free&&b.scrollTop>0)return;y0=e.touches[0].clientY},{passive:true});
 v.addEventListener('touchmove',e=>{if(y0===null){if(!e.target.closest('.sh-b,.wh,.wrap')&&e.cancelable)e.preventDefault();return}const d=e.touches[0].clientY-y0;if(!dy&&Math.abs(d)<8)return;if(d>0){if(e.cancelable)e.preventDefault();dy=d;h.style.transition='none';h.style.transform=`translateY(${d}px)`}else if(!free&&e.cancelable)e.preventDefault();else if(!dy)y0=null},{passive:false});
 const end=()=>{if(dy>90)v.close();else if(dy){h.style.transition='transform .2s';h.style.transform=''}y0=null;dy=0};v.addEventListener('touchend',end);v.addEventListener('touchcancel',end);
@@ -341,23 +582,23 @@ const segVal=el=>[...el.querySelectorAll('.on')].map(b=>b.dataset.g);
 /* 시간표 (관리자·학생 공통) */
 const hmK=t=>t.replace(/^0/,'');
 function calHTML(s){const today=wdOf(H.today()),n=H.now()-480;return `<div class="cal"><div class="h"></div>${WD.map(d=>`<button class="h" data-a="come" data-v="${d}" aria-label="${d}요일 등원 시간">${d}<i>${s.come&&s.come[d]?hmK(s.come[d]):'-'}</i></button>`).join('')}<div class="t">${Array.from({length:16},(_,i)=>`<span style="top:${i*36}px">${i+8}</span>`).join('')}</div>${WD.map(d=>`<div class="col">${d===today&&n>0&&n<960?`<i class="now-l" style="top:${n*.6}px"></i>`:''}${(s.blocks||[]).map((b,i)=>{if(b.day!==d)return '';const y=Math.max(0,Math.min(930,mOf(b.start)-480)),e=Math.max(y+30,Math.min(960,mOf(b.end)-480));return `<button class="blk ${b.kind==='ext'?'ext':''}" data-a="blk" data-v="${i}" style="top:${y*.6}px;height:${(e-y)*.6-1}px"><b>${E(b.subj||'수업')}</b>${E(b.start)}</button>`}).join('')}</div>`).join('')}</div><div class="key"><span><i></i>수업·자습</span><span><i class="ext"></i>외부 일정</span><span>요일 아래는 등원 시간</span></div>`}
-function comeSheet(id,d0){const s=H.S(id),v=(s.come||{})[d0]||'09:00',set=(x,t)=>{const l=segVal(x.querySelector('.seg'));if(!l.length){toast('요일을 고르세요');return false}const c={...H.S(id).come};l.forEach(d=>t?c[d]=t:delete c[d]);H.put({...H.S(id),come:c});toast(l.join('·')+(t?` ${t} 등원`:' 안 오는 날'))};
+function comeSheet(id,d0){const s=H.S(id),v=(s.come||{})[d0]||'09:00',set=async(x,t)=>{const l=segVal(x.querySelector('.seg'));if(!l.length){toast('요일을 고르세요');return false}const c={...H.S(id).come};l.forEach(d=>t?c[d]=t:delete c[d]);if(await H.put({...H.S(id),come:c})===false)return false;toast(l.join('·')+(t?` ${t} 등원`:' 안 오는 날'))};
 sheet({t:'등원 시간',p:'요일을 여러 개 골라 한 번에 정할 수 있습니다',b:`<div class="f"><span>요일</span>${segB(WD.map(d=>[d,d]),[d0])}</div><div class="f"><span>시간</span>${wheels('c',v,8,23,5)}</div>`,f:[[x=>set(x),'안 오는 날'],[x=>set(x,wheelGet(x,'c')),'저장','p']],on(x){wheelOn(x);segOn(x.querySelector('.seg'))}})}
 const same=(x,b)=>x===b||!!b&&!!x.k&&x.k===b.k;
-function blkSheet(id,i){const s=H.S(id),b=i===undefined?null:s.blocks[i],save=v=>{const sg=v.querySelectorAll('.seg'),ds=segVal(sg[1]),k=segVal(sg[0])[0],a=wheelGet(v,'s'),e=wheelGet(v,'e'),n=v.querySelector('input').value.trim();if(!ds.length){toast('요일을 고르세요');return false}if(e<=a||e>'24:00'){toast(e<=a?'끝나는 시간이 더 늦어야 합니다':'24시까지만 넣을 수 있습니다');return false}
-const c=H.S(id),l=(c.blocks||[]).filter(x=>!same(x,b));ds.forEach(d=>l.push({...(b||{}),day:d,start:a,end:e,subj:n||(k==='ext'?'외부 일정':'수업'),kind:k}));H.put({...c,blocks:l});toast(b?'일정을 고쳤습니다':'일정을 추가했습니다')};
+function blkSheet(id,i){const s=H.S(id),b=i===undefined?null:s.blocks[i],save=async v=>{const sg=v.querySelectorAll('.seg'),ds=segVal(sg[1]),k=segVal(sg[0])[0],a=wheelGet(v,'s'),e=wheelGet(v,'e'),n=v.querySelector('input').value.trim();if(!ds.length){toast('요일을 고르세요');return false}if(e<=a||e>'24:00'){toast(e<=a?'끝나는 시간이 더 늦어야 합니다':'24시까지만 넣을 수 있습니다');return false}
+const c=H.S(id),l=(c.blocks||[]).filter(x=>!same(x,b));ds.forEach(d=>l.push({...(b||{}),day:d,start:a,end:e,subj:n||(k==='ext'?'외부 일정':'수업'),kind:k}));if(await H.put({...c,blocks:l})===false)return false;toast(b?'일정을 고쳤습니다':'일정을 추가했습니다')};
 sheet({t:b?'일정 수정':'일정 추가',b:`<div class="f">${segB([['ext','외부 일정'],['study','수업·자습']],[b?b.kind:'ext'])}</div><div class="f"><span>요일</span>${segB(WD.map(d=>[d,d]),[b?b.day:wdOf(H.today())])}</div><div class="whs"><div><span>시작</span>${wheels('s',b?b.start:'18:00',8,24,5)}</div><div><span>끝</span>${wheels('e',b?b.end:'20:00',8,24,5)}</div></div><label class="f"><span>이름</span><input value="${E(b?b.subj:'')}" placeholder="예) 영어학원" maxlength="30" autocomplete="off"></label>`,
-f:[b?[()=>{const old=H.S(id).blocks;H.put({...H.S(id),blocks:old.filter(x=>!same(x,b))});toast('일정을 지웠습니다',()=>H.put({...H.S(id),blocks:old}))},'삭제','d']:[null,'닫기'],[save,'저장','p']],on(v){wheelOn(v);const g=v.querySelectorAll('.seg');segOn(g[0],1);segOn(g[1],0)}})}
-function todaySheet(id,d){const s=H.S(id),c=H.come(s,d),set=t=>{const x=H.S(id),ex={...x.ex};if(t)ex[d]=t;else delete ex[d];H.put({...x,ex});toast(t==='off'?'안 오는 날로 바꿨습니다':t?t+' 등원으로 바꿨습니다':'원래 시간으로 돌렸습니다')};
-sheet({t:'이 날만 바꾸기',p:'매주 정해진 등원 시간은 그대로입니다',b:`<div class="f"><span>등원 시간</span>${wheels('x',c===null?'14:00':tOf(Math.min(c,1435)),8,23,5)}</div>${s.ex&&s.ex[d]?`<button class="pick" data-o="">${I('l')}원래 시간으로</button>`:''}<button class="pick" data-o="off">${I('x')}이 날은 안 옴</button>`,f:[[null,'닫기'],[v=>set(wheelGet(v,'x')),'저장','p']],on(v){wheelOn(v);v.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){v.close();set(b.dataset.o)}})}})}
+f:[b?[async()=>{const old=H.S(id).blocks;if(await H.put({...H.S(id),blocks:old.filter(x=>!same(x,b))})===false)return false;toast('일정을 지웠습니다',()=>H.put({...H.S(id),blocks:old}))},'삭제','d']:[null,'닫기'],[save,'저장','p']],on(v){wheelOn(v);const g=v.querySelectorAll('.seg');segOn(g[0],1);segOn(g[1],0)}})}
+function todaySheet(id,d){const s=H.S(id),c=H.come(s,d),set=async t=>{const x=H.S(id),ex={...x.ex};if(t)ex[d]=t;else delete ex[d];if(await H.put({...x,ex})===false)return false;toast(t==='off'?'안 오는 날로 바꿨습니다':t?t+' 등원으로 바꿨습니다':'원래 시간으로 돌렸습니다')};
+sheet({t:'이 날만 바꾸기',p:'매주 정해진 등원 시간은 그대로입니다',b:`<div class="f"><span>등원 시간</span>${wheels('x',c===null?'14:00':tOf(Math.min(c,1435)),8,23,5)}</div>${s.ex&&s.ex[d]?`<button class="pick" data-o="">${I('l')}원래 시간으로</button>`:''}<button class="pick" data-o="off">${I('x')}이 날은 안 옴</button>`,f:[[null,'닫기'],[v=>set(wheelGet(v,'x')),'저장','p']],on(v){wheelOn(v);v.addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;b.disabled=true;try{if(await set(b.dataset.o)!==false)v.close()}finally{b.disabled=false}})}})}
 const comeTxt=(s,d)=>{const c=H.come(s,d);return c===null?'안 오는 날':hmK(tOf(c))+' 등원 예정'},logTxt=l=>l.map(x=>x.i+(x.o?' ~ '+x.o:'')).join(', ');
 H.on(e=>{if(e.err)toast(e.err);if(e.net){let o=$('#off');if(!o){o=document.createElement('div');o.id='off';o.textContent='연결이 끊겼습니다. 다시 연결하고 있습니다';document.body.append(o)}o.hidden=H.online}});
 const A={};document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
 /* 로그인 칸 (관리자·학생 공통) */
 function loginForm(ids,done){const f=ids.map(i=>$(i)),er=$('#err'),b=$('[data-a=login]');let on=0;try{er.textContent=sessionStorage.ssMsg||'';delete sessionStorage.ssMsg}catch(e){}
-const go=async()=>{if(on)return;const v=f.map((x,i)=>i?x.value.trim():x.value.trim().replace(/\s+/g,' '));const m=f.find((x,i)=>!v[i]);if(m){er.textContent='빈칸을 채워 주세요';m.focus();return}on=1;er.textContent='';b.disabled=true;const r=await H.login(...v);on=0;b.disabled=false;if(r.err){er.textContent=r.err;return}f.forEach(x=>{x.value='';x.blur()});done(r.id)};
+const go=async()=>{if(on)return;const v=f.map((x,i)=>i?x.value.trim():x.value.trim().replace(/\s+/g,' '));const m=f.find((x,i)=>!v[i]);if(m){er.textContent='빈칸을 채워 주세요';m.focus();return}on=1;er.textContent='';b.disabled=true;let r;try{r=await H.login(...v)}catch(e){r={err:'로그인하지 못했습니다. 잠시 뒤 다시 해 주세요'}}on=0;b.disabled=false;if(r.err){er.textContent=r.err;return}f.forEach(x=>{x.value='';x.blur()});done(r.id)};
 A.login=go;f.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)go()}));
-if(H.cloud){const x=$('[data-a=demo]');if(CFG.test){x.textContent='시험 계정 채우기';A.demo=async()=>{const t=await(await fetch('/__test')).json();f.forEach((y,i)=>y.value=t[CFG.role][i])}}else x.remove();$('#login').classList.add('boot');H.boot().then(id=>{$('#login').classList.remove('boot');if(id)done(id)})}}
+if(H.cloud){const x=$('[data-a=demo]');if(CFG.test){x.textContent='시험 계정 채우기';A.demo=async()=>{const t=await(await fetch('/__test')).json();f.forEach((y,i)=>y.value=t[CFG.role][i])}}else x.remove();$('#login').classList.add('boot');H.boot().then(id=>{if(id)done(id)}).catch(()=>{}).finally(()=>$('#login').classList.remove('boot'))}}
 const TABS=[['home','현황','home'],['seat','자리','seat'],['stu','학생','roster'],['rec','기록','stats'],['set','설정','set']];
 let tab='home',day=H.today(),f='',g='전체',q={home:'',stu:''},sel=null,pend=null,rec='att',noTel=false,more=false;
 const S=H.S,D=()=>H.D(day),st=s=>H.st(s,day),isT=()=>day===H.today(),dName=d=>{const x=dOf(d);return `${x.getMonth()+1}월 ${x.getDate()}일 (${wdOf(d)})`},cho=t=>[...t].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[n/588|0]:c}).join(''),hit=(s,x)=>!x||s.name.includes(x)||/^[ㄱ-ㅎ]+$/.test(x)&&cho(s.name).includes(x),abc=(a,b)=>a.name.localeCompare(b.name,'ko');let from=null;
@@ -381,7 +622,7 @@ rec(){$('#recSeg').innerHTML=[['att','출결'],['ev','입퇴실 알림'],['tel',
 if(rec==='att'){const n={};H.R.forEach(s=>{const x=st(s);n[x]=(n[x]||0)+1});const came=H.R.filter(s=>H.log(s.id,day).length).length;b.innerHTML=`<div class="nums">${[[came,'출석'],[n.in||0,'입실중'],[n.out||0,'퇴실'],[n.late||0,'미입실'],[Object.keys(D().seats).length,'자리 배정']].map(([a,c])=>`<div><b>${a}</b><span>${c}</span></div>`).join('')}</div><div class="bar"><button class="btn p" data-a="csv1">이 날 내려받기</button><button class="btn" data-a="csv2">전체 기간 내려받기</button></div><div class="rows"><div class="r s hd"><span>이름</span><span>상태</span><span>입실</span><span>퇴실</span><span>자리</span></div>${H.R.map(s=>{const l=H.log(s.id,day),x=st(s);return `<button class="r s" data-a="fix" data-id="${s.id}"><b>${E(s.name)}<span>${E(s.grade)}</span></b><i class="st-${x}">${NAMES[x]}</i><span>${l[0]?.i||'-'}</span><span>${l.length?l[l.length-1].o||'-':'-'}</span><span>${D().seats[s.id]||'-'}</span></button>`}).join('')}</div>`}
 else if(rec==='ev'){const l=[];for(const id in D().att)D().att[id].forEach(x=>{const n=S(id)?.name||'삭제된 학생';l.push([x.i,n,'입실']);x.o&&l.push([x.o,n,'퇴실'])});l.sort((a,c)=>a[0]<c[0]?1:-1);b.innerHTML=`<div class="rows">${l.map(x=>`<div class="feed"><b>${x[0]}</b>${E(x[1])} 학생이 ${x[2]}했습니다.</div>`).join('')||none}</div>`}
 else b.innerHTML=`<div class="rows">${[...D().tel].reverse().map(x=>`<div class="feed"><b>${x.t}</b>${E(S(x.id)?.name||'삭제된 학생')} 학생 학부모 (${x.how})</div>`).join('')||none}</div>`},
-set(){const c=H.C,kv=(k,n,v)=>`<div class="kv"><div><small>${n}</small><p>${E(v)}</p></div><button class="lnk" data-a="conf" data-v="${k}">편집</button></div>`;$('#setB').innerHTML=`<div class="rows">${kv('name','학원 이름',c.name)}${kv('msg','미입실 안내 문구',c.msg)}${kv('grace','미입실로 보는 시점',+c.grace?`예정 시간 ${c.grace}분 뒤부터`:'예정 시간이 되면 바로')}</div><div class="rows"><label class="kv"><div><p>입퇴실 알림 띄우기</p><small>이 화면을 열어 둔 동안 위쪽에 잠깐 띄웁니다. 끄더라도 종 버튼에는 남습니다</small></div><input class="sw" type="checkbox" switch data-c="push" ${c.push?'checked':''}></label></div>${H.cloud?'<button class="btn" data-a="exit">로그아웃</button>':''}`}};
+set(){const c=H.C,kv=(k,n,v)=>`<div class="kv"><div><small>${n}</small><p>${E(v)}</p></div><button class="lnk" data-a="conf" data-v="${k}">편집</button></div>`;$('#setB').innerHTML=`<div class="bar"><button class="btn p" data-a="entranceLinks">출입구 QR</button></div><div class="rows">${kv('name','학원 이름',c.name)}${kv('msg','미입실 안내 문구',c.msg)}${kv('grace','미입실로 보는 시점',+c.grace?`예정 시간 ${c.grace}분 뒤부터`:'예정 시간이 되면 바로')}</div><div class="rows"><label class="kv"><div><p>입퇴실 알림 띄우기</p><small>이 화면을 열어 둔 동안 위쪽에 잠깐 띄웁니다. 끄더라도 종 버튼에는 남습니다</small></div><input class="sw" type="checkbox" switch data-c="push" ${c.push?'checked':''}></label></div>${H.cloud?'<button class="btn" data-a="exit">로그아웃</button>':''}`}};
 const unseat=()=>H.R.filter(s=>st(s)==='in'&&!D().seats[s.id]);
 function plan(p,me){p.innerHTML=SEATS.map(c=>{const id=H.who(c.c,day),s=id&&S(id),x=s&&st(s);return `<button class="seat ${id?(x==='in'?'in':x==='ext'?'ext':'pend'):'e'} ${me&&id===me?'me':''}" data-a="${me?'sit':'st'}" data-v="${c.c}" style="left:${c.x+3}px;top:${c.y+3}px;width:${c.w-6}px;height:${c.h-6}px">${id?`<b>${s?E(s.name):'명단 없음'}</b>`:''}<i>${c.c}</i></button>`}).join('');fit(p)}
 function fit(p){const z=p.parentElement,a=z.parentElement.clientWidth-20;if(a<=0)return;const k=Math.max(a/1580,innerWidth<=820?.72:.5);p.style.transform=`scale(${k})`;z.style.width=1580*k+'px';z.style.height=815*k+'px'}
@@ -392,43 +633,264 @@ $('#stuD').innerHTML=`<div class="bar"><button class="btn" data-a="back" style="
 <div class="rows">${kv('tel','학부모 전화번호',s.tel)}<div class="kv"><div><small>학생 로그인 코드</small><p style="letter-spacing:.12em">${s.code}</p></div><button class="lnk" data-a="code">새로 만들기</button></div></div><div class="rows">${kv('academy','학원·수업 시간',s.academy)}${kv('memo','메모 (학생에게 안 보임)',s.memo)}${kv('dormP','학사 기간',s.dormP,0)}${kv('dormO','외출 가능 시간',s.dormO,0)}${kv('other','기타 일정',s.other,0)}</div></div></div>`}
 function draw(go){const lt=H.R.filter(s=>H.st(s,H.today())==='late'&&!H.told(s.id,H.today())).length;$('#ti').textContent=TABS.find(t=>t[0]===tab)[1];$('#dt').textContent=dName(day);$('.date').hidden=tab==='stu'||tab==='set';mark(tab);$$('[data-t=home]').forEach(b=>{let x=b.querySelector('.bdg');if(!x){x=document.createElement('span');x.className='bdg';b.append(x)}x.textContent=lt;x.hidden=!lt});TABS.forEach(([k])=>$('#p-'+k).hidden=k!==tab);V[tab]();if(go)enterAnim({home:$('#cards'),seat:$('#p-seat'),stu:sel?$('#stuD'):$('#stus'),rec:$('#recB'),set:$('#setB')}[tab])}
 function choose(t,p,list,fn){const v=sheet({t,p,f:false,b:`<label class="sch" style="max-width:none;margin-bottom:6px">${I('s')}<input placeholder="이름 검색" aria-label="이름 검색" autocomplete="off"></label><div class="cl" style="height:46vh;overflow-y:auto;overscroll-behavior:contain"></div>`}),c=v.querySelector('.cl'),r=x=>c.innerHTML=list.filter(s=>hit(s,x)).map(s=>`<button class="pick" data-id="${s.id}">${E(s.name)}<span>${E(s.grade)} · ${NAMES[st(s)]}</span></button>`).join('')||'<div class="empty">조건에 맞는 학생이 없습니다.</div>';r('');v.querySelector('input').oninput=e=>r(e.target.value.trim());c.onclick=e=>{const b=e.target.closest('[data-id]');if(b){v.close();fn(b.dataset.id)}}}
-const sit=(id,c)=>{const d=day,o=D().seats[id];H.seat(id,d,c);toast(S(id).name+(c?` ${c}번 자리`:' 자리 비움'),()=>{const w=o&&H.who(o,d);if(!w||w===id)H.seat(id,d,o)})};
+const sit=async(id,c,d=day)=>{
+ const before=H.D(d).seats[id]||null;
+ if(!await H.seat(id,d,c,undefined,before))return false;
+ toast((S(id)?.name||'학생')+(c?` ${c}번 자리`:' 자리 비움'),()=>H.seat(id,d,before,undefined,c));
+ return true;
+};
 const phone=t=>{const n=t.replace(/\D/g,'');return /^01\d{8,9}$/.test(n)?n.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'):null};
 function telSheet(id){const s=S(id),late=H.st(s,H.today())==='late',m=late?H.C.msg.replaceAll('{학원}',H.C.name).replaceAll('{이름}',s.name):'',o=H.told(id,H.today());
-const num=v=>{const i=v.querySelector('[data-k=tel]'),p=phone(i.value);if(!p){toast('휴대전화 번호를 확인하세요');i.focus();return null}if(p!==S(id).tel)H.put({...S(id),tel:p});return p.replace(/-/g,'')},txt=v=>v.querySelector('textarea').value.trim();
+const num=async v=>{const i=v.querySelector('[data-k=tel]'),p=phone(i.value);if(!p){toast('휴대전화 번호를 확인하세요');i.focus();return null}if(p!==S(id).tel&&await H.put({...S(id),tel:p})===false)return null;return p.replace(/-/g,'')},txt=v=>v.querySelector('textarea').value.trim();
 sheet({t:s.name+' 학부모 연락',p:o?`오늘 ${o.t}에 연락한 기록이 있습니다`:'이 학생의 학부모에게만 보냅니다',b:`<label class="f"><span>학부모 전화번호</span><input data-k="tel" type="tel" inputmode="numeric" value="${E(s.tel)}" placeholder="010-0000-0000" autocomplete="off"></label><label class="f"><span>보낼 내용</span><textarea style="min-height:128px" placeholder="내용을 입력하세요">${E(m)}</textarea></label>`,
-f:[[v=>{const t=txt(v);if(!t){toast('내용을 입력하세요');return false}copy(t).then(k=>k?toast('복사했습니다. 카카오톡에 붙여넣으세요',H.tel(id,'카톡용 복사')):toast('복사하지 못했습니다'))},'카톡용 복사'],[v=>{const n=num(v),t=txt(v);if(!n)return false;if(!t){toast('내용을 입력하세요');return false}const a=document.createElement('a');a.href=`sms:${n}${/iP(hone|ad|od)/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(t)}`;window.SMS=a.href;a.click();toast('문자 앱을 열었습니다',H.tel(id,'문자'))},'문자 앱 열기','p']]})}
+f:[[v=>{const t=txt(v);if(!t){toast('내용을 입력하세요');return false}copy(t).then(k=>k?toast('복사했습니다. 카카오톡에 붙여넣으세요',H.tel(id,'카톡용 복사')):toast('복사하지 못했습니다'))},'카톡용 복사'],[async v=>{const n=await num(v),t=txt(v);if(!n)return false;if(!t){toast('내용을 입력하세요');return false}const a=document.createElement('a');a.href=`sms:${n}${/iP(hone|ad|od)/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(t)}`;window.SMS=a.href;a.click();toast('문자 앱을 열었습니다',H.tel(id,'문자'))},'문자 앱 열기','p']]})}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(x){}a.remove();return k}}
-function fix(id,d){const s=S(id),v=sheet({t:'출결 고치기',p:`${s.name} · ${dName(d)}`,b:'<div class="fx"></div>',f:[[null,'닫기'],[()=>{one(-1);return false},'기록 추가','p']]}),b=v.querySelector('.fx'),r=()=>{b.innerHTML=H.log(id,d).map((x,i)=>`<button class="pick" data-i="${i}">${x.i} 입실<span>${x.o?x.o+' 퇴실':'아직 퇴실 안 함'}</span></button>`).join('')||'<div class="empty" style="padding:26px">기록이 없습니다.</div>'};r();
-b.onclick=e=>{const x=e.target.closest('[data-i]');if(x)one(+x.dataset.i)};
-function one(i){const l=H.log(id,d),z=l[i],n=d===H.today()?tOf(H.now()):'09:00';sheet({t:z?'기록 수정':'기록 추가',b:`<div class="f">${segB([['0','입실만'],['1','입실과 퇴실']],[z&&!z.o||!z&&d===H.today()?'0':'1'])}</div><div class="whs"><div><span>입실</span>${wheels('i',z?z.i:n,0,23,1)}</div><div class="oo"><span>퇴실</span>${wheels('o',z&&z.o||(d===H.today()?n:'18:00'),0,23,1)}</div></div>`,
-f:[z?[()=>{H.setLog(id,d,l.filter((_,k)=>k!==i));r();toast('기록을 지웠습니다',()=>{H.setLog(id,d,l);v.isConnected&&r()})},'삭제','d']:[null,'닫기'],[w=>{const a=wheelGet(w,'i'),o=segVal(w.querySelector('.seg'))[0]==='1'?wheelGet(w,'o'):null,k=l.filter((_,j)=>j!==i);if(o&&o<a){toast('퇴실이 입실보다 빠릅니다');return false}if(k.some(x=>(!o||x.i<o)&&(!x.o||a<x.o))){toast('다른 기록과 시간이 겹칩니다');return false}H.setLog(id,d,[...k,{i:a,o,by:'admin'}]);r();toast('저장했습니다')},'저장','p']],on(w){wheelOn(w);const o=w.querySelector('.oo'),sg=w.querySelector('.seg'),u=()=>{const on=segVal(sg)[0]==='1';o.style.opacity=on?1:.3;o.style.pointerEvents=on?'':'none'};segOn(sg,1,u);u()}})}}
-function info(id){const s=id&&S(id),x=(v,k)=>v.querySelector(`[data-k=${k}]`).value.trim();sheet({t:s?'이름·학년 수정':'학생 추가',b:`<label class="f"><span>이름</span><input data-k="name" value="${E(s?s.name:'')}" autocomplete="off"></label><div class="f"><span>학년</span>${segB(GR.map(a=>[a,a]),[s?s.grade:'고1'])}</div><label class="f"><span>학교·개학일</span><input data-k="school" value="${E(s?s.school:'')}" placeholder="예) 가상고 8월 18일" autocomplete="off"></label>${s?'':'<label class="f"><span>학부모 전화번호</span><input data-k="tel" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="off"></label>'}`,
-f:[s?[v=>{ask('명단에서 삭제할까요?',s.name+' 학생을 명단에서 뺍니다. 지난 출결 기록은 남습니다.','삭제',()=>{const n=S(id).name;v.close();toast(n+' 학생 삭제',H.del(id))});return false},'삭제','d']:[null,'닫기'],[v=>{const n=x(v,'name');if(!n){toast('이름을 입력하세요');return false}let tel=s?s.tel:'';if(!s&&x(v,'tel')){tel=phone(x(v,'tel'));if(!tel){toast('휴대전화 번호를 확인하세요');return false}}const gr=segVal(v.querySelector('.seg'))[0],sc=x(v,'school'),go=async()=>{const nid=s?id:H.newId();const r=await H.put({...(s?S(id):{id:nid,academy:'',memo:'',dormP:'',dormO:'',other:'',blocks:[],come:{},ex:{},code:H.code()}),name:n,grade:gr,school:sc,tel});if(r===false)return;if(!s){sel=nid;scrollTo(0,0)}toast(s?'저장했습니다':'추가했습니다. 등원 시간을 정해 주세요');draw(!s)};
-const m=H.R.filter(r=>r.name===n&&r.id!==id);if(m.length){ask('같은 이름이 있습니다',m.map(r=>r.grade+' '+r.name).join(', ')+' 학생이 이미 있습니다. 그래도 저장할까요?','저장',()=>{v.close();go()});return false}go()},'저장','p']],on(v){segOn(v.querySelector('.seg'),1)}})}
+function fix(id,d){const s=S(id),v=sheet({t:'출결 고치기',p:`${s.name} · ${dName(d)}`,b:'<div class="fx"></div>',f:[[null,'닫기'],[()=>{one(-1);return false},'기록 추가','p']]}),b=v.querySelector('.fx'),r=()=>{b.innerHTML=H.log(id,d).map((x,i)=>`<button class="pick" data-i="${x.k}">${x.i} 입실<span>${x.o?x.o+' 퇴실':'아직 퇴실 안 함'}</span></button>`).join('')||'<div class="empty" style="padding:26px">기록이 없습니다.</div>'};r();
+b.onclick=e=>{const x=e.target.closest('[data-i]');if(x)one(x.dataset.i)};
+function one(i){const z=H.log(id,d).find(record=>record.k===i),n=d===H.today()?tOf(H.now()):'09:00';sheet({t:z?'기록 수정':'기록 추가',b:`<div class="f">${segB([['0','입실만'],['1','입실과 퇴실']],[z&&!z.o||!z&&d===H.today()?'0':'1'])}</div><div class="whs"><div><span>입실</span>${wheels('i',z?z.i:n,0,23,1)}</div><div class="oo"><span>퇴실</span>${wheels('o',z&&z.o||(d===H.today()?n:'18:00'),0,23,1)}</div></div>`,
+f:[
+ z?[async()=>{
+  if(!await H.editRecord(id,d,null,z)){r();return false}
+  r();toast('기록을 지웠습니다');
+ },'삭제','d']:[null,'닫기'],
+ [async w=>{
+  const a=wheelGet(w,'i'),o=segVal(w.querySelector('.seg'))[0]==='1'?wheelGet(w,'o'):null;
+  if(o&&o<a){toast('퇴실이 입실보다 빠릅니다');return false}
+  const ms=(time,original)=>original&&campusClock.format(original)===time?original:Date.parse(`${d}T${time}:00+09:00`);
+  const record={in:ms(a,z?.in),out:o?ms(o,z?.out):null};
+  if(!await H.editRecord(id,d,record,z)){r();return false}
+  r();toast('저장했습니다');
+ },'저장','p']
+ ],on(w){wheelOn(w);const o=w.querySelector('.oo'),sg=w.querySelector('.seg'),u=()=>{const on=segVal(sg)[0]==='1';o.style.opacity=on?1:.3;o.style.pointerEvents=on?'':'none'};segOn(sg,1,u);u()}})}}
+function info(id){const s=id&&S(id),x=(v,k)=>v.querySelector(`[data-k=${k}]`).value.trim();sheet({t:s?'이름·학년 수정':'학생 추가',b:`<label class="f"><span>이름</span><input data-k="name" value="${E(s?s.name:'')}" autocomplete="off"></label><div class="f"><span>학년</span>${segB(GR.map(a=>[a,a]),[s?s.grade:'고1'])}</div><label class="f"><span>반</span><input data-k="group" value="${E(s?s.group:'')}" placeholder="예: 2반"></label><label class="f"><span>학교·개학일</span><input data-k="school" value="${E(s?s.school:'')}" placeholder="예) 가상고 8월 18일" autocomplete="off"></label>${s?'':'<label class="f"><span>학부모 전화번호</span><input data-k="tel" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="off"></label>'}`,
+f:[s?[v=>{ask('명단에서 삭제할까요?',s.name+' 학생을 명단에서 뺍니다. 지난 출결 기록은 남습니다.','삭제',async()=>{const n=S(id).name,undo=await H.del(id);if(!undo)return false;v.close();toast(n+' 학생 삭제',undo)});return false},'삭제','d']:[null,'닫기'],[async v=>{const n=x(v,'name').replace(/\s+/g,' ');if(!n){toast('이름을 입력하세요');return false}let tel=s?s.tel:'';if(!s&&x(v,'tel')){tel=phone(x(v,'tel'));if(!tel){toast('휴대전화 번호를 확인하세요');return false}}const gr=segVal(v.querySelector('.seg'))[0],sc=x(v,'school'),go=async()=>{const nid=s?id:H.newId();const r=await H.put({...(s?S(id):{id:nid,academy:'',memo:'',dormP:'',dormO:'',other:'',blocks:[],come:{},ex:{},code:H.code()}),name:n,grade:gr,group:x(v,'group'),school:sc,tel});if(r===false)return false;if(!s){sel=nid;scrollTo(0,0)}toast(s?'저장했습니다':'추가했습니다. 등원 시간을 정해 주세요');draw(!s)};
+const m=H.R.filter(r=>r.name===n&&r.id!==id);if(m.length){ask('같은 이름이 있습니다',m.map(r=>r.grade+' '+r.name).join(', ')+' 학생이 이미 있습니다. 그래도 저장할까요?','저장',async()=>{if(await go()===false)return false;v.close()});return false}return go()},'저장','p']],on(v){segOn(v.querySelector('.seg'),1)}})}
 function cal(){let m=dOf(day);m.setDate(1);const v=sheet({t:'날짜 고르기',f:[[()=>{day=H.today();draw(1)},'오늘로']],b:'<div class="cb"></div>'}),b=v.querySelector('.cb'),r=()=>{const y=m.getFullYear(),n=m.getMonth(),t=H.today();b.innerHTML=`<div class="mon"><button data-m="-1" aria-label="이전 달">${I('l')}</button>${y}년 ${n+1}월<button data-m="1" aria-label="다음 달">${I('r')}</button></div><div class="days" style="min-height:296px;align-content:start">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(m.getDay())}${Array.from({length:new Date(y,n+1,0).getDate()},(_,i)=>{const k=ymd(new Date(y,n,i+1));return `<button data-d="${k}" class="${k===day?'on':k===t?'now':''} ${H.DB[k]&&Object.keys(H.DB[k].att).length?'has':''}">${i+1}</button>`}).join('')}</div>`};r();b.onclick=e=>{const a=e.target.closest('button');if(!a)return;if(a.dataset.m){m.setMonth(m.getMonth()+ +a.dataset.m);r()}else{day=a.dataset.d;pend=null;v.close();draw(1)}}}
 function csv(n,rows){const c=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);toast('파일을 내려받습니다')}
+
+const formHeaders=['이름','학년','반','학교','학부모 전화번호',...WD.map(d=>d+'요일 등원 시간'),'정기 일정'];
+const normalizedName=value=>value.trim().replace(/\s+/g,' ');
+function parseFormCsv(source){
+ const rows=[];let row=[],cell='',quoted=false;
+ source=source.replace(/^\uFEFF/,'');
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(quoted){if(c==='"'){if(source[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=c;continue}
+  if(c==='"'&&!cell){quoted=true;continue}
+  if(c===','){row.push(cell);cell='';continue}
+  if(c==='\r'||c==='\n'){
+   if(c==='\r'&&source[i+1]==='\n')i++;
+   row.push(cell);rows.push(row);row=[];cell='';continue;
+  }
+  cell+=c;
+ }
+ if(quoted)throw Error('CSV의 따옴표가 닫히지 않았습니다');
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ return rows;
+}
+function formTime(value,allowEnd=false){
+ const match=/^(?:(오전|오후)\s*)?(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
+ if(!match)return null;
+ const [,period,h,m]=match;
+ let hour=+h;
+ if(period){if(hour<1||hour>12)return null;hour=hour%12+(period==='오후'?12:0)}
+ if(+m>59||hour>23&&!(allowEnd&&hour===24&&+m===0))return null;
+ return P2(hour)+':'+m;
+}
+function formRecords(source){
+ const [header,...rows]=parseFormCsv(source);
+ if(!header)throw Error('응답 파일이 비어 있습니다');
+ const key=s=>s.normalize('NFKC').replace(/[\s·._?()[\]-]/g,'').toLowerCase();
+ const columns=header.map(key);
+ const find=(...labels)=>labels.map(key).map(label=>columns.indexOf(label)).find(i=>i>=0)??-1;
+ const names=find('이름','학생 이름','성명','학생명'), grades=find('학년','현재 학년'), groups=find('반','학급','분반');
+ const schools=find('학교','학교명'), phones=find('학부모 전화번호','학부모 연락처','보호자 전화번호');
+ const blocks=find('정기 일정','정기 외부 일정');
+ const weekdays=WD.map(d=>[d,find(d+'요일 등원 시간',d+'요일 등원 예정 시간',d+' 등원',d+'요일')]);
+ if(names<0||grades<0||groups<0)throw Error('이름, 학년, 반 열이 필요합니다');
+ const valid=[],issues=[];
+ rows.forEach((row,index)=>{
+  if(!row.some(x=>x.trim()))return;
+  const get=column=>(row[column]||'').trim();
+  const name=normalizedName(get(names)), grade=key(get(grades)).replace(/학년$/,'').replace(/^고등학교/,'고').replace(/^중학교/,'중');
+  const group=get(groups).replace(/^\d+$/,v=>v+'반');
+  try{
+   if(!name||!GR.includes(grade)||!group)throw Error('이름, 학년, 반을 확인하세요');
+   const record={name,grade,group,come:{}};
+   if(get(schools))record.school=get(schools);
+   if(get(phones)){
+    record.tel=phone(get(phones));
+    if(!record.tel)throw Error('학부모 전화번호를 확인하세요');
+   }
+   for(const [day,column] of weekdays){
+    const raw=get(column);
+    if(!raw)continue;
+    if(/^(안 옴|안 오는 날|없음|미등원|off|-)$/i.test(raw)){record.come[day]=null;continue}
+    const time=formTime(raw);
+    if(!time)throw Error(day+'요일 등원 시간을 HH:MM으로 입력하세요');
+    record.come[day]=time;
+   }
+   if(get(blocks)){
+    record.blocks=get(blocks).split(/[;\n]+/).filter(x=>x.trim()).map(item=>{
+     const m=/^([일월화수목금토])(?:요일)?\s+(\d{1,2}:\d{2})\s*[~-]\s*(\d{1,2}:\d{2})\s+(.+)$/.exec(item.trim());
+     if(!m)throw Error('정기 일정은 월 15:00-16:30 수학 형식으로 입력하세요');
+     const [,day,a,b,subject]=m,start=formTime(a),end=formTime(b,true);
+     if(!start||!end||start>=end)throw Error('정기 일정의 시작과 종료 시간을 확인하세요');
+     const kind=subject.startsWith('수업:')?'study':'ext';
+     return {day,start,end,subj:subject.replace(/^(수업|외부):\s*/,''),kind};
+    });
+   }
+   valid.push({index:index+2,record});
+  }catch(e){issues.push((index+2)+'행 · '+(name?name+' · ':'')+e.message)}
+ });
+ const unique=new Map;
+ for(const item of valid){
+  const r=item.record, identity=JSON.stringify([r.name,r.grade,r.group]);
+  if(unique.has(identity))issues.push(unique.get(identity).index+'행 · '+r.name+' · 같은 반의 마지막 응답 사용');
+  unique.set(identity,item);
+ }
+ return {items:[...unique.values()],issues};
+}
+function importMatch(record){
+ const matches=H.R.filter(s=>normalizedName(s.name)===record.name&&s.grade===record.grade);
+ const exact=matches.filter(s=>s.group===record.group);
+ if(exact.length>1||!exact.length&&matches.some(s=>!s.group)&&matches.length>1)throw Error('같은 이름의 기존 학생을 구분할 수 없습니다. 학생 정보에서 반을 먼저 지정하세요');
+ return exact[0]||matches.find(s=>!s.group);
+}
+async function saveFormStudent(record){
+ const {come,blocks,...fields}=record;
+ const old=importMatch(record);
+ const student={...(old||{id:H.newId(),code:H.code(),ex:{},blocks:[],come:{}}),...fields};
+ student.code ||= H.code();
+ student.come={...student.come};
+ for(const [day,time] of Object.entries(come)){if(time)student.come[day]=time;else delete student.come[day]}
+ if(blocks){
+  const signature=b=>JSON.stringify([b.day,b.start,b.end,b.kind,b.subj]);
+  const existing=new Set(student.blocks.map(signature));
+  student.blocks=[...student.blocks,...blocks.filter(b=>{const k=signature(b);if(existing.has(k))return false;existing.add(k);return true})];
+ }
+ return H.put(student);
+}
+function openFormImport(){
+ const v=sheet({t:'Google폼 응답 가져오기',p:'Google폼 응답을 CSV로 내려받아 선택하세요.',
+ b:'<div class="bar"><button class="btn" data-template>열 이름 예시 내려받기</button></div><label class="f"><span>응답 CSV</span><input data-file type="file" accept=".csv,text/csv"></label><p>등원 시간은 14:00, 정기 일정은 월 15:00-16:30 수학 형식으로 입력하세요. 일정이 여러 개면 줄바꿈으로 구분합니다. 응답이 비어 있는 항목은 기존 값을 유지합니다.</p><div data-preview aria-live="polite" style="margin:12px 0"></div>',
+ f:[[null,'닫기'],[async v=>{
+  if(!parsed?.items.length)return false;
+  const items=parsed.items;
+  file.disabled=true;
+  const failed=[];
+  let done=0;
+  for(const {index,record} of items){
+   preview.textContent='등록 중 '+(done+failed.length)+' / '+items.length;
+   try{
+    if(await saveFormStudent(record)===false)throw Error('저장 실패');
+    done++;
+   }catch(e){failed.push(index+'행 · '+record.name+' · '+e.message)}
+  }
+  parsed=null;
+  file.disabled=false;file.value='';
+  preview.innerHTML='<b>'+done+'명 등록 또는 갱신 · '+failed.length+'건 실패</b>'+issuesHtml(failed);
+  return false;
+ },'미리보기 등록','p']]});
+ const file=v.querySelector('[data-file]'),preview=v.querySelector('[data-preview]');
+ const submit=v.querySelector('[data-f="1"]');
+ let parsed=null, version=0;
+ const issuesHtml=issues=>issues.length?'<ul>'+issues.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>':'';
+ submit.disabled=true;
+ v.querySelector('[data-template]').onclick=()=>csv('Google폼_응답_열이름.csv',[formHeaders]);
+ file.onchange=async()=>{
+  const current=++version;
+  parsed=null;submit.disabled=true;preview.textContent='';
+  if(!file.files.length)return;
+  try{
+   if(file.files[0].size>5_000_000)throw Error('5MB 이하의 CSV를 선택하세요');
+   const result=formRecords(await file.files[0].text());
+   if(current!==version)return;
+   parsed={items:[],issues:result.issues};
+   for(const item of result.items){
+    try{importMatch(item.record);parsed.items.push(item)}
+    catch(e){parsed.issues.push(item.index+'행 · '+item.record.name+' · '+e.message)}
+   }
+   const list=parsed.items.slice(0,20).map(({record:r})=>E(r.grade+' '+r.group+' '+r.name)).join(', ');
+   preview.innerHTML='<b>'+parsed.items.length+'명 등록 가능</b><p>'+list+(parsed.items.length>20?' 외 '+(parsed.items.length-20)+'명':'')+'</p>'+issuesHtml(parsed.issues);
+   submit.disabled=!parsed.items.length;
+  }catch(e){if(current===version)preview.textContent=e.message}
+ };
+}
+function exportCodes(){
+ const groups=[...new Set(H.R.map(s=>s.grade+' '+(s.group||'반 미지정')))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
+ sheet({t:'반별 학생 로그인 코드',p:'각 코드를 해당 학생에게 개별 전달하세요.',b:'<label class="f"><span>학년 · 반</span><select data-group>'+groups.map(g=>'<option>'+E(g)+'</option>').join('')+'</select></label>',
+ f:[[null,'닫기'],[v=>{
+  const group=v.querySelector('[data-group]').value;
+  const students=H.R.filter(s=>s.grade+' '+(s.group||'반 미지정')===group&&s.code);
+  if(!students.length){toast('내려받을 코드가 없습니다');return false}
+  csv(group.replace(/[^가-힣A-Za-z0-9 _-]/g,'')+'_학생_코드.csv',[['학년','반','이름','로그인 코드'],...students.map(s=>[s.grade,s.group,s.name,s.code])]);
+  return false;
+ },'CSV 내려받기','p']]});
+}
+function entranceLinks(){
+ const defaultUrl=new URL('index.html',location.href);
+ sheet({t:'출입구 QR',p:'공개된 학생용 페이지 주소로 4층과 아래층의 고정 QR을 만듭니다.',
+ b:'<label class="f"><span>학생용 HTTPS 주소</span><input type="url" data-url value="'+E(defaultUrl.href)+'"></label><div data-qr></div>',
+ f:[[null,'닫기'],[async v=>{
+  if(typeof window.qrcode!=='function'){toast('QR 생성 기능을 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.');return false}
+  const result=await H.operation('entryLinks',{url:v.querySelector('[data-url]').value.trim()});
+  if(!result)return false;
+  const area=v.querySelector('[data-qr]');
+  area.innerHTML=[['fourth','4층','입실 후 학생 화면에서 이 QR을 스캔하면 좌석을 선택할 수 있습니다.'],['lower','아래층','학생 화면에서 입구 QR 스캔을 눌러 이 QR을 찍고 입실하세요.']].map(([key,title,help])=>{
+   const {url,image}=result.links[key];
+   return '<div class="entrance-card box" style="margin:8px 0;text-align:center"><h3>'+title+' 출입구</h3><p>'+help+'</p><img width="220" height="220" alt="'+title+' 입실 QR" src="'+E(image)+'"><div class="bar" style="justify-content:center"><button class="btn" data-print>이 QR 인쇄</button><button class="btn" data-copy="'+E(url)+'">링크 복사</button></div></div>';
+  }).join('');
+  area.onclick=async e=>{
+   const copyButton=e.target.closest('[data-copy]');
+   const printButton=e.target.closest('[data-print]');
+   if(copyButton)toast(await copy(copyButton.dataset.copy)?'링크를 복사했습니다':'링크를 복사하지 못했습니다');
+   if(printButton){
+    const card=printButton.closest('.entrance-card').cloneNode(true);
+    card.className='entrance-print';card.querySelector('.bar').remove();
+    document.body.append(card);
+    const cleanup=()=>card.remove();
+    window.addEventListener('afterprint',cleanup,{once:true});
+    window.print();cleanup();
+   }
+  };
+  return false;
+ },'QR 만들기','p']]}).querySelector('.sh').style.width='580px';
+}
+
 const rowsDay=()=>[['이름','학년','상태','입퇴실','예정','자리','학교'],...H.R.map(s=>{const c=H.come(s,day);return [s.name,s.grade,NAMES[st(s)],logTxt(H.log(s.id,day)),c===null?'':tOf(c),D().seats[s.id],s.school]})],rowsAll=()=>{const ds=Object.keys(H.DB).filter(d=>Object.keys(H.DB[d].att).length).sort();return [['이름','학년',...ds,'출석일수'],...H.R.map(s=>{const c=ds.map(d=>logTxt(H.log(s.id,d)));return [s.name,s.grade,...c,c.filter(Boolean).length]})]};
-const busy=new Set,inout=async(id,k)=>{if(busy.has(id))return;busy.add(id);const d=H.today(),o=H.log(id,d),t=await H[k](id,'admin');busy.delete(id);if(!t&&H.cloud&&H.log(id,d).length===o.length)return;toast(t?`${S(id).name} ${t} ${k==='enter'?'입실':'퇴실'}`:'이미 처리됐습니다',t&&(()=>H.setLog(id,d,o)))};
+const busy=new Set;
+async function inout(id,action){
+ if(busy.has(id))return;
+ busy.add(id);
+ const d=H.today();
+ try{
+  const result=await H[action](id,'admin');
+  if(!result)return;
+  const previous={...result.record,k:result.key};
+  toast(`${S(id)?.name||'학생'} ${campusClock.format(result.time)} ${action==='enter'?'입실':'퇴실'}`,
+   ()=>H.editRecord(id,d,result.previous||null,previous));
+ }finally{busy.delete(id)}
+}
 /* 알림: 학생이 직접 누른 입퇴실. fresh = 아직 안 본 것 */
 const fresh=new Set;let bellV=null;
-const evs=()=>{const t=H.today(),l=[];for(const id in H.D(t).att)H.D(t).att[id].forEach(x=>{if(x.by!=='stu'||!S(id))return;l.push([x.i,id,'in']);x.o&&l.push([x.o,id,'out'])});const f=e=>fresh.has(e[2]+e[1]+e[0]);return l.map(e=>[...e,f(e)]).sort((a,b)=>b[3]-a[3]||(a[0]<b[0]?1:a[0]>b[0]?-1:0))};
+const evs=()=>{const t=H.today(),l=[];for(const id in H.D(t).att)H.D(t).att[id].forEach(x=>{if(!S(id))return;if(x.by==='stu')l.push([x.i,id,'in']);if(x.o&&(x.outBy||x.by)==='stu')l.push([x.o,id,'out'])});const f=e=>fresh.has(e[2]+e[1]+e[0]);return l.map(e=>[...e,f(e)]).sort((a,b)=>b[3]-a[3]||(a[0]<b[0]?1:a[0]>b[0]?-1:0))};
 const bellN=()=>{const n=fresh.size,b=$('#bell');b.querySelector('.bn').textContent=n>99?'99+':n;b.querySelector('.bn').hidden=!n;b.setAttribute('aria-label',n?`새 알림 ${n}개`:'알림')};
 const bellL=()=>evs().map(e=>`<button class="al ${e[3]?'new':''}" data-id="${e[1]}"><b>${e[0]}</b><span>${E(S(e[1]).name)} 학생이 ${e[2]==='in'?'입실':'퇴실'}했습니다.${e[3]?'<i>새 알림</i>':''}</span></button>`).join('')||'<div class="empty">오늘 온 알림이 없습니다.</div>';
 function bell(){if(bellV&&bellV.isConnected&&!bellV.classList.contains('bye'))return;$('#note').classList.remove('on');bellV=sheet({t:'알림',p:'오늘 학생이 누른 입실과 퇴실입니다',b:`<div class="als">${bellL()}</div>`,f:[[null,'닫기']]});fresh.clear();bellN();H.seen&&H.seen();bellV.querySelector('.als').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;bellV.close();if(day!==H.today()){day=H.today();draw()}quick(b.dataset.id)}}
 function quick(id){const s=S(id),x=st(s),c=D().seats[id],t=isT(),l=H.log(id,day);menu(s.name,[s.grade,NAMES[x]+(l.length?' '+logTxt(l):''),c?c+'번 자리':''].filter(Boolean).join(' · '),[...(t?[x==='in'?['out','퇴실 처리',()=>inout(id,'leave')]:['ok',l.length?'다시 입실':'입실 처리',()=>inout(id,'enter')],['msg','학부모 연락',()=>telSheet(id)]]:[]),['seat',c?'자리 변경':'자리 지정',()=>A.seat({id})],...(c?[['x','자리 비우기',()=>sit(id,null)]]:[]),['att','출결 고치기',()=>fix(id,day)],...(l.length?[]:[['tt','이 날만 등원 시간 바꾸기',()=>todaySheet(id,day)]]),['roster','시간표·학생 정보',()=>openStu(id)]])}
 const openStu=id=>{from={tab,y:scrollY};tab='stu';sel=id;scrollTo(0,0);draw(1)};
-Object.assign(A,{bell,exit:()=>ask('로그아웃할까요?','다시 들어올 때 비밀번호가 필요합니다.','로그아웃',()=>H.logout()),day(e){const d=dOf(day);d.setDate(d.getDate()+ +e.v);day=ymd(d);pend=null;draw(1)},cal,f(e){f=f===e.v?'':e.v;draw()},g(e){g=e.v;draw()},more(){more=!more;draw()},open:e=>openStu(e.id),enter:e=>inout(e.id,'enter'),leave:e=>inout(e.id,'leave'),tel:e=>telSheet(e.id),fix:e=>fix(e.id,day),fixT:e=>fix(e.id,H.today()),tday:()=>todaySheet(sel,H.today()),
-seat(e){const s=S(e.id),c=D().seats[e.id],v=sheet({t:s.name+' 자리 '+(c?'변경':'지정'),p:c?`지금 ${c}번 자리`:'앉을 빈자리를 누르세요',wide:1,b:'<div class="wrap" style="padding:8px"><div class="sizer"><div class="plan"></div></div></div>',f:[[null,'닫기'],...(c?[[()=>sit(e.id,null),'자리 비우기','d']]:[])],on(v){plan(v.querySelector('.plan'),e.id)}});v.addEventListener('click',x=>{const b=x.target.closest('[data-a=sit]');if(!b)return;const w=H.who(b.dataset.v,day);if(w&&w!==e.id)return toast('이미 쓰는 자리입니다');v.close();if(!w)sit(e.id,b.dataset.v)})},
+Object.assign(A,{bell,formImport:openFormImport,exportCodes,entranceLinks,exit:()=>ask('로그아웃할까요?','다시 들어올 때 비밀번호가 필요합니다.','로그아웃',()=>H.logout()),day(e){const d=dOf(day);d.setDate(d.getDate()+ +e.v);day=ymd(d);pend=null;draw(1)},cal,f(e){f=f===e.v?'':e.v;draw()},g(e){g=e.v;draw()},more(){more=!more;draw()},open:e=>openStu(e.id),enter:e=>inout(e.id,'enter'),leave:e=>inout(e.id,'leave'),tel:e=>telSheet(e.id),fix:e=>fix(e.id,day),fixT:e=>fix(e.id,H.today()),tday:()=>todaySheet(sel,H.today()),
+seat(e){const s=S(e.id),c=D().seats[e.id],v=sheet({t:s.name+' 자리 '+(c?'변경':'지정'),p:c?`지금 ${c}번 자리`:'앉을 빈자리를 누르세요',wide:1,b:'<div class="wrap" style="padding:8px"><div class="sizer"><div class="plan"></div></div></div>',f:[[null,'닫기'],...(c?[[()=>sit(e.id,null),'자리 비우기','d']]:[])],on(v){plan(v.querySelector('.plan'),e.id)}});v.addEventListener('click',async x=>{const b=x.target.closest('[data-a=sit]');if(!b||b.disabled)return;const w=H.who(b.dataset.v,day);if(w&&w!==e.id)return toast('이미 쓰는 자리입니다');b.disabled=true;try{if(w||await sit(e.id,b.dataset.v))v.close();else plan(v.querySelector('.plan'),e.id)}finally{b.disabled=false}})},
 st(e){const id=H.who(e.v,day);if(!id){if(pend){const p=pend;pend=null;return sit(p,e.v)}return choose(e.v+'번 자리','앉을 학생을 고르세요',H.R.filter(s=>!D().seats[s.id]).sort((a,b)=>(st(b)==='in')-(st(a)==='in')),i=>sit(i,e.v))}const s=S(id);if(!s)return ask(e.v+'번 자리','명단에 없는 학생이 앉아 있습니다. 자리를 비울까요?','비우기',()=>H.seat(id,day,null));quick(id)},
-unseat:()=>choose('자리 없는 학생','입실했지만 자리가 없는 학생입니다',unseat(),i=>{pend=i;draw();scrollTo(0,0)}),nopend(){pend=null;draw()},clear:()=>ask('자리를 모두 비울까요?','이 날 자리 배정만 지웁니다. 출결 기록은 그대로입니다.','모두 비우기',()=>toast('자리를 모두 비웠습니다',H.clearSeats(day))),
-back(){const p=from;from=null;sel=null;if(p)tab=p.tab;draw(1);scrollTo(0,p?p.y:0)},clr(e,b){const i=b.parentElement.querySelector('input');i.value='';i.dispatchEvent(new Event('input'));i.focus()},quick:e=>quick(e.id),add:()=>info(''),info:()=>info(sel),noTel(){noTel=!noTel;draw()},come:e=>comeSheet(sel,e.v),blk:e=>blkSheet(sel,+e.v),addblk:()=>blkSheet(sel),code:()=>ask('새 코드를 만들까요?','지금 코드로는 더 이상 로그인할 수 없습니다.','새로 만들기',async()=>{if(await H.put({...S(sel),code:H.code()})!==false)toast('새 코드를 만들었습니다')}),
-field(e){const k=e.v,id=sel,t=k==='tel';sheet({t:e.n,p:S(id).name+' 학생',b:`<label class="f">${t?`<input type="tel" inputmode="numeric" value="${E(S(id).tel)}" placeholder="010-0000-0000" aria-label="${e.n}" autocomplete="off">`:`<textarea style="min-height:130px" aria-label="${e.n}">${E(S(id)[k])}</textarea>`}</label>`,f:[[null,'닫기'],[v=>{let x=v.querySelector('input,textarea').value.trim();if(t&&x){x=phone(x);if(!x){toast('휴대전화 번호를 확인하세요');return false}}H.put({...S(id),[k]:x});toast('저장했습니다')},'저장','p']]})},
+unseat:()=>choose('자리 없는 학생','입실했지만 자리가 없는 학생입니다',unseat(),i=>{pend=i;draw();scrollTo(0,0)}),nopend(){pend=null;draw()},clear:()=>ask('자리를 모두 비울까요?','이 날 자리 배정만 지웁니다. 출결 기록은 그대로입니다.','모두 비우기',async()=>{if(!await H.clearSeats(day))return false;toast('자리를 모두 비웠습니다')}),
+back(){const p=from;from=null;sel=null;if(p)tab=p.tab;draw(1);scrollTo(0,p?p.y:0)},clr(e,b){const i=b.parentElement.querySelector('input');i.value='';i.dispatchEvent(new Event('input'));i.focus()},quick:e=>quick(e.id),add:()=>info(''),info:()=>info(sel),noTel(){noTel=!noTel;draw()},come:e=>comeSheet(sel,e.v),blk:e=>blkSheet(sel,+e.v),addblk:()=>blkSheet(sel),code:()=>ask('새 코드를 만들까요?','지금 코드로는 더 이상 로그인할 수 없습니다.','새로 만들기',async()=>{if(await H.put({...S(sel),code:H.code()})===false)return false;toast('새 코드를 만들었습니다')}),
+field(e){const k=e.v,id=sel,t=k==='tel';sheet({t:e.n,p:S(id).name+' 학생',b:`<label class="f">${t?`<input type="tel" inputmode="numeric" value="${E(S(id).tel)}" placeholder="010-0000-0000" aria-label="${e.n}" autocomplete="off">`:`<textarea style="min-height:130px" aria-label="${e.n}">${E(S(id)[k])}</textarea>`}</label>`,f:[[null,'닫기'],[async v=>{let x=v.querySelector('input,textarea').value.trim();if(t&&x){x=phone(x);if(!x){toast('휴대전화 번호를 확인하세요');return false}}if(await H.put({...S(id),[k]:x})===false)return false;toast('저장했습니다')},'저장','p']]})},
 rec(e){rec=e.v;draw(1)},csv1:()=>csv(`출결_${day}.csv`,rowsDay()),csv2:()=>csv('전체기간_출결.csv',rowsAll()),
-conf(e){const k=e.v,gr=k==='grace';sheet({t:{name:'학원 이름',msg:'미입실 안내 문구',grace:'미입실로 보는 시점'}[k],p:k==='msg'?'{이름}과 {학원}은 보낼 때 자동으로 바뀝니다':gr?'예정 시간이 지나고 얼마 뒤부터 미입실로 볼지 정합니다':'',b:gr?segB([[0,'바로'],[5,'5분'],[10,'10분'],[20,'20분'],[30,'30분']].map(x=>[String(x[0]),x[1]]),[String(H.C.grace)]):`<label class="f">${k==='msg'?`<textarea style="min-height:140px" aria-label="문구">${E(H.C.msg)}</textarea>`:`<input value="${E(H.C.name)}" aria-label="학원 이름">`}</label>`,f:[[null,'닫기'],[v=>{const x=gr?+segVal(v.querySelector('.seg'))[0]:v.querySelector('input,textarea').value.trim();if(!gr&&!x){toast('내용을 입력하세요');return false}H.conf(k,x);toast('저장했습니다')},'저장','p']],on(v){gr&&segOn(v.querySelector('.seg'),1)}})}});
+conf(e){const k=e.v,gr=k==='grace';sheet({t:{name:'학원 이름',msg:'미입실 안내 문구',grace:'미입실로 보는 시점'}[k],p:k==='msg'?'{이름}과 {학원}은 보낼 때 자동으로 바뀝니다':gr?'예정 시간이 지나고 얼마 뒤부터 미입실로 볼지 정합니다':'',b:gr?segB([[0,'바로'],[5,'5분'],[10,'10분'],[20,'20분'],[30,'30분']].map(x=>[String(x[0]),x[1]]),[String(H.C.grace)]):`<label class="f">${k==='msg'?`<textarea style="min-height:140px" aria-label="문구">${E(H.C.msg)}</textarea>`:`<input value="${E(H.C.name)}" aria-label="학원 이름">`}</label>`,f:[[null,'닫기'],[async v=>{const x=gr?+segVal(v.querySelector('.seg'))[0]:v.querySelector('input,textarea').value.trim();if(!gr&&!x){toast('내용을 입력하세요');return false}if(await H.conf(k,x)===false)return false;toast('저장했습니다')},'저장','p']],on(v){gr&&segOn(v.querySelector('.seg'),1)}})}});
 document.addEventListener('change',e=>{if(e.target.dataset.c==='push'){H.conf('push',e.target.checked)}});
 [['#qHome','home'],['#qStu','stu']].forEach(([i,k])=>{let t;$(i).oninput=e=>{q[k]=e.target.value.trim();clearTimeout(t);t=setTimeout(()=>V[k](),90)}});
-let nt,wait=0;H.on(e=>{if(e.k&&e.by==='stu'){fresh.add(e.k+e.id+e.t);if(bellV&&bellV.isConnected&&!bellV.classList.contains('bye')){bellV.querySelector('.als').innerHTML=bellL();fresh.clear();H.seen&&H.seen()}bellN()}if(e.k&&e.by==='stu'&&H.C.push&&!e.quiet&&fresh.size){$('#note').innerHTML=I('bell')+`<span>${e.t} ${E(S(e.id).name)} 학생이 ${e.k==='in'?'입실':'퇴실'}했습니다.</span>`;$('#note').classList.add('on');buzz([30,60,30]);clearTimeout(nt);nt=setTimeout(()=>$('#note').classList.remove('on'),4500)}
+let nt,wait=0;H.on(e=>{if(e.k&&e.by==='stu'&&S(e.id)){fresh.add(e.k+e.id+e.t);if(bellV&&bellV.isConnected&&!bellV.classList.contains('bye')){bellV.querySelector('.als').innerHTML=bellL();fresh.clear();H.seen&&H.seen()}bellN()}if(e.k&&e.by==='stu'&&S(e.id)&&H.C.push&&!e.quiet&&fresh.size){$('#note').innerHTML=I('bell')+`<span>${e.t} ${E(S(e.id).name)} 학생이 ${e.k==='in'?'입실':'퇴실'}했습니다.</span>`;$('#note').classList.add('on');buzz([30,60,30]);clearTimeout(nt);nt=setTimeout(()=>$('#note').classList.remove('on'),4500)}
 if(!wait){wait=1;queueMicrotask(()=>{wait=0;draw()})}});
 let last=H.today();setInterval(()=>{const t=H.today();if(t!==last){fresh.clear();bellN()}if(day===last&&t!==last)day=t;last=t;if(!document.querySelector('.touch-down'))draw()},30000);
 const gate=on=>{$('#login').hidden=!on;$('main').hidden=on;const s=$('aside');s.style.display=$('#mn').style.display=on?'none':'';if(!on)draw(1)};
